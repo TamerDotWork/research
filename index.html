@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Investment Research Assistant</title>
+</head>
+<body>
+    <h1>AI Investment Research Assistant</h1>
+    <p id="status-message"></p>
+    <form id="research-form">
+        <label for="query">Enter your research query:</label><br>
+        <textarea id="query" name="query" rows="4" cols="50" placeholder="e.g., What were the key drivers of revenue growth for Company X in Q1 2025, and what risks were mentioned?"></textarea><br><br>
+        <input type="submit" value="Get Insights">
+    </form>
+    <hr>
+    <div id="results">
+        <h2>Research Summary</h2>
+        <p id="summary-output">Your summary will appear here.</p>
+    </div>
+
+    <script>
+        document.getElementById('research-form').addEventListener('submit', async function(event) {
+            // Prevent the default form submission
+            event.preventDefault();
+
+            // Get the user's query from the textarea
+            const query = document.getElementById('query').value;
+
+            // Define the n8n webhook URL
+            const n8nWebhookUrl = 'http://3.133.145.48:5678/webhook/a800db58-e4fd-4bfa-b818-d89943228ef'; // Replace with your actual n8n webhook URL
+
+            // Use URLSearchParams to create the GET query string
+            const params = new URLSearchParams({
+                query: query
+            });
+
+            // Construct the full URL for the GET request
+            const fullUrl = `${n8nWebhookUrl}?${params.toString()}`;
+
+            // Update status message
+            const status = document.getElementById('status-message');
+            status.textContent = 'Analyzing... please wait.';
+            status.style.color = 'blue';
+
+            try {
+                // Perform the AJAX GET request using the Fetch API
+                const response = await fetch(fullUrl, {
+                    method: 'GET'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                // Display the summary from the n8n webhook's response
+                document.getElementById('summary-output').textContent = result.summary;
+
+                // Update status message on success
+                status.textContent = 'Analysis complete!';
+                status.style.color = 'green';
+                
+            } catch (error) {
+                console.error('Error:', error);
+                status.textContent = `An error occurred: ${error.message}`;
+                status.style.color = 'red';
+            }
+        });
+    </script>
+</body>
+</html>
+ 
